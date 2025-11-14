@@ -19,7 +19,7 @@ os.makedirs(OUTPUT_DIR, exist_ok=True)
 # OpenRouter Setup
 # ------------------------------
 OPENROUTER_API = "https://openrouter.ai/api/v1/chat/completions"
-API_KEY = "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"
+API_KEY = "your-api-key"
 MODEL = "mistralai/mistral-7b-instruct:free"
 
 # ------------------------------
