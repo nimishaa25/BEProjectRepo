@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>AI Powered Smart Study Material Generator</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 30px; background: #f9f9f9; }
+    h1 { color: #333; }
+    input[type="text"] { width: 400px; padding: 8px; font-size: 16px; }
+    button {
+      padding: 8px 16px; font-size: 16px; background-color: #4CAF50;
+      color: white; border: none; border-radius: 5px; cursor: pointer;
+    }
+    button:hover { background-color: #45a049; }
+    pre { background: #fff; padding: 15px; border: 1px solid #ddd;
+          max-width: 800px; overflow-x: auto; white-space: pre-wrap; }
+    #links a {
+      display: inline-block; margin-right: 15px; margin-top: 10px;
+      padding: 8px 12px; background: #007BFF; color: white;
+      text-decoration: none; border-radius: 5px;
+    }
+    #links a:hover { background: #0056b3; }
+  </style>
+</head>
+<body>
+  <h1>AI Powered Smart Study Material Generator</h1>
+
+  <form id="form">
+    <input type="text" id="topic" placeholder="Enter topic" required>
+    <button type="submit">Generate</button>
+  </form>
+
+  <h2>Generated Notes:</h2>
+  <pre id="notes">Your notes will appear here...</pre>
+
+  <h2>Downloads:</h2>
+  <div id="links"></div>
+
+  <script>
+    document.getElementById("form").onsubmit = async function(e) {
+      e.preventDefault();
+      const topic = document.getElementById("topic").value.trim();
+      if (!topic) return;
+
+      document.getElementById("notes").textContent = "Generating notes...";
+      document.getElementById("links").innerHTML = "";
+
+      try {
+        const res = await fetch("/generate", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ topic })
+        });
+
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || "Failed to generate notes.");
+
+        document.getElementById("notes").textContent = data.notes || "No content returned.";
+
+        let linksHTML = "";
+        if (data.docx_file) linksHTML += `<a href="${data.docx_file}" download>Download Word (DOCX)</a>`;
+        if (data.pptx_file) linksHTML += `<a href="${data.pptx_file}" download>Download Slides (PPTX)</a>`;
+        if (data.audio_file) linksHTML += `<a href="${data.audio_file}" download>Download Audio (MP3)</a>`;
+        document.getElementById("links").innerHTML = linksHTML || "No downloads available.";
+      } catch (err) {
+        document.getElementById("notes").textContent = "Error: " + err.message;
+      }
+    };
+  </script>
+</body>
+</html>
